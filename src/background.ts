@@ -70,6 +70,20 @@ chrome.runtime.onMessage.addListener((message, _sender) => {
       }
     });
   }
+
+  if (message.type === 'NAVIGATE_TO_SEARCH') {
+    const query = typeof message.query === 'string' ? message.query.trim() : '';
+    if (!query) return;
+
+    chrome.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
+      const activeTab = tabs[0];
+      if (activeTab?.id !== undefined) {
+        chrome.tabs.update(activeTab.id, {
+          url: `https://x.com/search?q=${encodeURIComponent(query)}&src=typed_query&f=top`
+        });
+      }
+    });
+  }
   // 返回 false 或不返回，表示不需要异步响应
 });
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface HeaderProps {
   queryDate: string;
@@ -21,6 +21,7 @@ export const Header: React.FC<HeaderProps> = ({
   isScraping,
   tweetCount
 }) => {
+  const [topic, setTopic] = useState('');
   return (
     <div className="bg-white px-3 py-2">
       <div className="flex justify-between items-center mb-2 border-b border-black pb-2">
@@ -39,7 +40,28 @@ export const Header: React.FC<HeaderProps> = ({
                   className="border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
                 />
               </div>
-
+              <form
+                className="flex items-center gap-1.5 text-gray-700 text-xs"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const trimmed = topic.trim();
+                  if (!trimmed) return;
+                  chrome.runtime.sendMessage({
+                    type: 'NAVIGATE_TO_SEARCH',
+                    query: trimmed
+                  });
+                }}
+              >
+                <span className="font-medium">主题:</span>
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="输入主题后回车"
+                  className="border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
+                />
+                <button type="submit" className="flex items-center gap-1 px-2 py-1 rounded bg-green-100 hover:bg-green-200 text-green-700 font-bold">查找</button>
+              </form>
               <button 
                 onClick={onExportCsv}
                 className="flex items-center gap-1.5 px-3 py-1 rounded font-bold text-xs transition-all bg-blue-100 hover:bg-blue-200 text-blue-700"
